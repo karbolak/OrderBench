@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrderBench · Sales order experiments</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e31;--green:#006954;--mint:#b8ebcf;--paper:#f6f6f0;--rule:#d3dcd4;--muted:#516863}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,nav{max-width:1120px;padding:0 5%;margin:auto}
+nav,header,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{height:80px;border-bottom:1px solid var(--rule)}
+nav b{font-size:21px;letter-spacing:-1px}
+nav b:before{content:"";display:inline-block;background:var(--green);height:17px;width:7px;box-shadow:10px -5px var(--green);margin-right:19px}
+a{color:inherit;text-underline-offset:4px}
+nav a{font-size:14px;margin-left:18px}
+header{padding:50px 0 34px;align-items:end}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.04em}
+h1{font-size:clamp(39px,5vw,64px);max-width:720px}
+h2{font-size:34px}
+p{color:var(--muted);max-width:70ch;margin-top:12px}
+section{padding:32px 0;border-top:1px solid var(--rule)}
+small,.label{font:600 12px/1.5 monospace;letter-spacing:.08em;text-transform:uppercase}
+.label{display:block;color:var(--green);margin-bottom:14px}
+.lead{padding:30px;background:var(--ink);color:white;display:grid;grid-template-columns:1fr 1fr;gap:36px;border-radius:12px;margin-bottom:32px}
+.lead p{color:#d1dfda}
+.lead strong{font:normal 48px Georgia,serif;color:var(--mint)}
+.bar{background:#395453;height:13px;border-radius:3px;overflow:hidden;margin:6px 0 15px}
+.bar span{display:block;background:var(--mint);height:100%}
+.bar:nth-child(2) span{background:#a2b3b0}
+.barrow{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:18px}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:12px 10px}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+summary{cursor:pointer;color:var(--green);font-weight:600;margin-top:20px}
+button,select,input{font:inherit}
+button,select{border-radius:6px;padding:10px 15px;cursor:pointer;border:1px solid var(--rule);color:var(--ink);background:white}
+button{color:white;background:var(--green);border-color:var(--green);font-weight:600}
+button:disabled{background:var(--rule);border-color:transparent;color:var(--muted);cursor:default}
+.controls{justify-content:flex-start;margin-top:20px}
+output{font:24px monospace}
+footer{padding:24px 0 44px;color:var(--muted);font-size:14px}
+@media(max-width:680px){.lead{grid-template-columns:1fr;gap:18px;padding:20px}nav a{margin-left:8px}nav{gap:4px}td,th{padding:10px 7px}header{padding:35px 0}}
+</style>
+</head>
+<body>
+<nav><b>OrderBench</b><div><a href="#pilot">Pilot</a><a href="#compare">Compare</a><a href="#timing">Timing</a></div></nav>
+<main>
+<header><div><span class="label">Harbor Point Industrial Supply · Synthetic orders</span>
+<h1>Sales-order drafting benchmark</h1>
+<p>Compare a catalogue parser, Gemini and a hybrid workflow.</p></div></header>
+<div class="lead">
+<div><small>100-email challenge · Offline replay</small><br><strong>25 more drafts</strong>
+<p>Adding number words, common request phrases and trailing quantities raised correct drafts from 14 to 39. Both parsers sent all 40 ambiguous or invalid orders to review.</p></div>
+<div><div class="barrow">Original parser <b>14 / 60 draftable</b></div>
+<div class="bar"><span style="width:23.333%"></span></div>
+<div class="barrow">Enhanced parser <b>39 / 60 draftable</b></div>
+<div class="bar"><span style="width:65%"></span></div>
+<p>21 draftable emails still need review. Ten contain typos.</p></div>
+</div>
+<details><summary>Inspect all ten challenge categories</summary>
+<div class="scroll"><table><thead><tr><th>10 emails per category</th><th>Draftable</th><th>Original correct</th><th>Enhanced correct</th></tr></thead>
+<tbody id="groups"></tbody></table></div>
+<p>Each email has a complete expected order or a required review. A correct draft matches every SKU, quantity and unit, including repeated lines.</p></details>
+<br>
+<section id="pilot"><span class="label">12-email pilot · Gemini 3.1 Flash-Lite</span>
+<h2>Pilot results</h2>
+<p>Gemini resolved two requests the original parser missed. The enhanced parser was tuned on those cases.</p>
+<div class="scroll"><table><thead><tr><th>Approach</th><th>Correct</th><th>Incorrect ready</th><th>Reviews</th><th>Calls</th><th>Tokens</th></tr></thead>
+<tbody><tr><td>Original parser</td><td>6/12</td><td>0</td><td>6</td><td>0</td><td>0</td></tr>
+<tr><td>Gemini only</td><td>8/12</td><td>0</td><td>4</td><td>12</td><td>4,560</td></tr>
+<tr><td>Original + Gemini</td><td>8/12</td><td>0</td><td>4</td><td>4</td><td>1,415</td></tr>
+<tr><td>Enhanced parser · retrospective</td><td>8/12</td><td>0</td><td>4</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Each approach with eight correct drafts saves an estimated $333 per month over the original parser at 1,000 emails, $30/hour, one minute per approval and five minutes per review.</p>
+</section>
+<section id="compare"><h2>Explore a saved run</h2>
+<p>Choose a comparison.json file from an OrderBench experiment. Your browser reads it locally.</p>
+<div class="controls"><input type="file" id="file" accept=".json" aria-label="Comparison JSON"></div>
+<div id="result" aria-live="polite"></div></section>
+<section id="timing"><h2>Measure handling time</h2>
+<p>Choose a task, start the timer, then stop when the order is ready for approval or review is complete. Collect all four tasks to use the CSV with the experiment command.</p>
+<div class="controls">
+<select id="task" aria-label="Task"><option value="manual">Manual entry</option><option value="approval">Approve a draft</option><option value="review">Review a flagged order</option><option value="correction">Correct a wrong draft</option></select>
+<button id="timer">Start timer</button><output id="elapsed">0.0 s</output>
+<button id="download" disabled>Save CSV</button></div>
+<p id="samples" aria-live="polite">Samples stay in this tab until you close or reload it.</p>
+</section>
+<footer>OrderBench · Drafts require human approval<a href="README.md">Methods &amp; CLI guide</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+function addRow(table, values, tag = 'td') {
+  const row = table.insertRow();
+  for (const value of values) {
+    const cell = document.createElement(tag);
+    cell.textContent = value;
+    row.append(cell);
+  }
+}
+for (const row of [
+  ['Standard',10,10,10], ['Written numbers',10,0,9], ['Trailing quantities',10,0,7],
+  ['Informal language',10,0,5], ['Typos',10,0,0], ['Multiple items',10,4,8],
+  ['Ambiguity or unknown items',0,0,0], ['Quantity or unit issues',0,0,0],
+  ['Conflicting instructions',0,0,0], ['Conditional substitutions',0,0,0]
+]) addRow(byId('groups'), row);
+
+byId('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const result = byId('result');
+  result.replaceChildren();
+  try {
+    const report = JSON.parse(await file.text());
+    const table = document.createElement('table');
+    addRow(table, ['Approach','Correct','Incorrect ready','Reviews','P95 ms','Calls','Est. API USD'], 'th');
+    const issues = document.createElement('ul');
+    for (const name of ['baseline','llm','hybrid']) {
+      const row = report.results[name];
+      addRow(table, [name,row.correct_whole_drafts + '/' + row.emails,row.incorrect_drafts_marked_ready,
+        row.reviewed_emails,row.p95_latency_ms,row.model_calls,row.estimated_api_spend_usd.toFixed(6)]);
+      for (const item of row.cases) {
+        if (!['incorrect_ready','missed_draft'].includes(item.outcome)) continue;
+        const li = document.createElement('li');
+        li.textContent = [name, item.email, item.outcome.replaceAll('_',' ')].join(' · ');
+        issues.append(li);
+      }
+    }
+    const scroll = document.createElement('div');
+    scroll.className = 'scroll';
+    scroll.append(table);
+    const label = document.createElement('p');
+    label.textContent = report.model + ' · ' + (report.parser || 'original') + ' parser · ' + report.started_utc;
+    result.append(label, scroll, issues);
+  } catch {
+    result.textContent = 'Select a completed experiment’s comparison.json file.';
+  }
+};
+const samples = [];
+let timer, start;
+function updateTime() {
+  const seconds = (performance.now() - start) / 1000;
+  byId('elapsed').textContent = seconds.toFixed(1) + ' s';
+  return seconds;
+}
+byId('timer').onclick = () => {
+  const task = byId('task');
+  if (!timer) {
+    start = performance.now();
+    updateTime();
+    timer = setInterval(updateTime, 100);
+    task.disabled = true;
+    byId('timer').textContent = 'Stop and record';
+  } else {
+    clearInterval(timer);
+    timer = null;
+    samples.push([task.value, updateTime().toFixed(3)]);
+    task.disabled = false;
+    byId('timer').textContent = 'Start timer';
+    byId('download').disabled = false;
+    byId('samples').textContent = Array.from(task.options, option =>
+      option.value + ' ' + samples.filter(row => row[0] === option.value).length).join(' · ');
+  }
+};
+byId('download').onclick = () => {
+  const csv = ['task,seconds', ...samples.map(row => row.join(','))].join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  link.download = 'times.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+</script>
+</body></html>

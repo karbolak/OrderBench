@@ -1,0 +1,10 @@
+[
+  {"email": "mixed.txt", "expected_order": null},
+  {
+    "email": "ready.txt",
+    "expected_order": [
+      {"sku": "TAPE-CLR-48", "quantity": 3, "unit": "roll"},
+      {"sku": "TIE-BLK-200", "quantity": 2, "unit": "pack"}
+    ]
+  }
+]

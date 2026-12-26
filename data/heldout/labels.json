@@ -1,0 +1,50 @@
+[
+  {
+    "email": "01-counter-order.txt",
+    "expected_order": [
+      {"sku": "BLT-M8-25", "quantity": 24, "unit": "each"},
+      {"sku": "NUT-M8", "quantity": 24, "unit": "each"}
+    ]
+  },
+  {
+    "email": "02-workshop.txt",
+    "expected_order": [
+      {"sku": "BLT-M8-40", "quantity": 18, "unit": "each"},
+      {"sku": "WSH-M8-100", "quantity": 3, "unit": "box"}
+    ]
+  },
+  {
+    "email": "03-packing.txt",
+    "expected_order": [
+      {"sku": "TAPE-CLR-48", "quantity": 6, "unit": "roll"},
+      {"sku": "TIE-BLK-200", "quantity": 4, "unit": "pack"}
+    ]
+  },
+  {
+    "email": "04-nuts.txt",
+    "expected_order": [{"sku": "NUT-M8", "quantity": 72, "unit": "each"}]
+  },
+  {
+    "email": "05-washers.txt",
+    "expected_order": [{"sku": "WSH-M8-100", "quantity": 8, "unit": "box"}]
+  },
+  {
+    "email": "06-bolts.txt",
+    "expected_order": [
+      {"sku": "BLT-M8-25", "quantity": 10, "unit": "each"},
+      {"sku": "BLT-M8-40", "quantity": 15, "unit": "each"}
+    ]
+  },
+  {"email": "07-prior-order.txt", "expected_order": null},
+  {"email": "08-washer-units.txt", "expected_order": null},
+  {"email": "09-no-quantity.txt", "expected_order": null},
+  {"email": "10-outside-catalogue.txt", "expected_order": null},
+  {
+    "email": "11-written-number.txt",
+    "expected_order": [{"sku": "TAPE-CLR-48", "quantity": 4, "unit": "roll"}]
+  },
+  {
+    "email": "12-quantity-at-end.txt",
+    "expected_order": [{"sku": "NUT-M8", "quantity": 30, "unit": "each"}]
+  }
+]
